@@ -1,0 +1,539 @@
+/* ═══════════════════════════════════════════════════════════
+   STYLE.CSS — Soft Valentine Edition
+   Drop-in replacement. Works with all existing HTML / JS / SQL.
+   ═══════════════════════════════════════════════════════════
+
+   SETUP — paste these into your HTML before </body>:
+
+   1. Google Font (in <head>):
+      <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+   2. Heart canvas (before </body>):
+      <canvas id="heartCanvas"></canvas>
+      <script>
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;';
+        function resize(){ canvas.width=innerWidth; canvas.height=innerHeight; }
+        resize(); window.addEventListener('resize', resize);
+        const hearts = Array.from({length:18}, () => ({
+          x: Math.random()*innerWidth, y: Math.random()*innerHeight + innerHeight,
+          size: Math.random()*14+7, speed: Math.random()*0.6+0.3,
+          sway: Math.random()*2-1, swaySpeed: Math.random()*0.02+0.008,
+          opacity: Math.random()*0.35+0.1, tick: Math.random()*100,
+          color: ['#ff758c','#ff9eb5','#ffb3c6','#e8a0bf','#ffccd5','#c77dff'][Math.floor(Math.random()*6)]
+        }));
+        function drawHeart(c,x,y,s,op,col){
+          c.save(); c.globalAlpha=op; c.fillStyle=col;
+          c.beginPath(); c.moveTo(x,y);
+          c.bezierCurveTo(x,y-s*.3,x-s*.5,y-s*.8,x-s*.5,y-s*.5);
+          c.bezierCurveTo(x-s*.5,y-s*1.1,x,y-s*1.1,x,y-s*.7);
+          c.bezierCurveTo(x,y-s*1.1,x+s*.5,y-s*1.1,x+s*.5,y-s*.5);
+          c.bezierCurveTo(x+s*.5,y-s*.8,x,y-s*.3,x,y);
+          c.fill(); c.restore();
+        }
+        function animate(){
+          ctx.clearRect(0,0,canvas.width,canvas.height);
+          hearts.forEach(h=>{
+            h.tick+=h.swaySpeed; h.x+=Math.sin(h.tick)*h.sway; h.y-=h.speed;
+            if(h.y<-40){ h.y=canvas.height+40; h.x=Math.random()*canvas.width; }
+            drawHeart(ctx,h.x,h.y,h.size,h.opacity,h.color);
+          });
+          requestAnimationFrame(animate);
+        }
+        animate();
+      </script>
+
+   3. Optional ripple on buttons — paste in your JS file:
+      function ripple(e){
+        const btn=e.currentTarget, r=document.createElement('span');
+        r.className='ripple-wave';
+        const rect=btn.getBoundingClientRect(), size=Math.max(rect.width,rect.height);
+        r.style.cssText='width:'+size+'px;height:'+size+'px;top:'+(e.clientY-rect.top-size/2)+'px;left:'+(e.clientX-rect.left-size/2)+'px';
+        btn.appendChild(r); setTimeout(()=>r.remove(),600);
+      }
+      document.querySelectorAll('button,[data-ripple]').forEach(b=>b.addEventListener('click',ripple));
+*/
+
+/* 1. Variables
+──────────────────────────────────────────────────────── */
+:root {
+  --pink-50:  #fff0f4;
+  --pink-100: #ffd6e0;
+  --pink-200: #ffb3c6;
+  --pink-300: #ff85a1;
+  --pink-400: #ff758c;
+  --pink-500: #ff4d6d;
+  --pink-600: #e03060;
+
+  --lav-100:  #f3e8ff;
+  --lav-200:  #e8d5fb;
+  --lav-300:  #d4b0f5;
+  --lav-400:  #c77dff;
+  --lav-500:  #9d4edd;
+
+  --rose-100: #ffe0ec;
+  --rose-200: #ffb8ce;
+  --rose-400: #e8508a;
+
+  --text-dark:  #5d2b4a;
+  --text-mid:   #8a4f6b;
+  --text-light: #c490a8;
+  --text-ghost: #e8ccd6;
+
+  --glass:        rgba(255,255,255,0.62);
+  --glass-hover:  rgba(255,255,255,0.78);
+  --glass-border: rgba(255,255,255,0.82);
+
+  --shadow-card:  0 8px 40px rgba(200,60,100,0.14), 0 2px 12px rgba(200,60,100,0.08), inset 0 1px 0 rgba(255,255,255,0.95);
+  --shadow-hover: 0 16px 56px rgba(200,60,100,0.22), 0 4px 20px rgba(200,60,100,0.12), inset 0 1px 0 rgba(255,255,255,0.95);
+  --shadow-btn:   0 6px 22px rgba(255,77,109,0.38);
+  --shadow-btn-h: 0 12px 36px rgba(255,77,109,0.50);
+
+  --r-xs: 10px; --r-sm: 16px; --r: 24px; --r-lg: 36px; --r-xl: 48px;
+
+  --spring: cubic-bezier(0.34,1.28,0.64,1);
+  --eout:   cubic-bezier(0.22,1,0.36,1);
+  --tf: 0.18s; --tm: 0.28s; --ts: 0.50s;
+}
+
+/* 2. Reset */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* 3. Body — layered animated background */
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Quicksand', sans-serif;
+  color: var(--text-dark);
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(255,182,193,0.55) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 80%, rgba(216,180,254,0.45) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 50% 40%, rgba(255,220,230,0.35) 0%, transparent 65%),
+    linear-gradient(145deg, #fce4ec 0%, #f8bbd0 28%, #ede0f5 58%, #ddd0f8 80%, #f8e0f0 100%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 400% 400%;
+  animation: bgPulse 18s ease infinite;
+  position: relative;
+}
+
+@keyframes bgPulse {
+  0%,100% { background-position: 0% 0%,100% 100%,50% 50%,0% 50%; }
+  33%      { background-position: 30% 20%,70% 80%,30% 70%,50% 80%; }
+  66%      { background-position: 60% 80%,40% 20%,70% 30%,100% 50%; }
+}
+
+/* Ambient orbs */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(circle 320px at 15% 20%, rgba(255,150,180,0.20), transparent),
+    radial-gradient(circle 280px at 85% 75%, rgba(200,140,255,0.18), transparent),
+    radial-gradient(circle 200px at 50% 55%, rgba(255,180,200,0.12), transparent);
+  pointer-events: none; z-index: 0;
+  animation: orbShift 14s ease-in-out infinite alternate;
+}
+
+/* Sparkle dots */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    radial-gradient(circle 1px at 20% 30%, rgba(255,255,255,0.8), transparent),
+    radial-gradient(circle 1.5px at 55% 18%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(circle 1px at 78% 42%, rgba(255,255,255,0.8), transparent),
+    radial-gradient(circle 1px at 38% 72%, rgba(255,255,255,0.6), transparent),
+    radial-gradient(circle 1.5px at 90% 20%, rgba(255,255,255,0.75), transparent),
+    radial-gradient(circle 1px at 10% 85%, rgba(255,255,255,0.6), transparent),
+    radial-gradient(circle 1px at 65% 88%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(circle 1px at 48% 55%, rgba(255,200,220,0.6), transparent);
+  pointer-events: none; z-index: 0;
+  animation: sparkle 8s ease-in-out infinite alternate;
+}
+
+@keyframes orbShift {
+  from { transform: translate(0,0) scale(1); }
+  to   { transform: translate(25px,35px) scale(1.08); }
+}
+@keyframes sparkle {
+  from { opacity: 0.5; transform: translateY(0); }
+  to   { opacity: 1;   transform: translateY(-8px); }
+}
+
+/* 4. Glass Container */
+.glass-container {
+  background: var(--glass);
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  padding: 2.8rem 3rem;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
+  width: 100%; max-width: 420px;
+  position: relative; z-index: 1;
+  overflow: hidden;
+  transition: transform var(--tm) var(--spring), box-shadow var(--tm) var(--eout);
+}
+.glass-container:hover {
+  transform: translateY(-4px) scale(1.008);
+  box-shadow: var(--shadow-hover);
+}
+
+/* Shimmer sweep */
+.glass-container::before {
+  content: '';
+  position: absolute; top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.22) 50%, transparent 70%);
+  pointer-events: none;
+  animation: shimmer 5s ease-in-out 1s infinite;
+  z-index: 2;
+}
+
+/* Corner glow blob */
+.glass-container::after {
+  content: '';
+  position: absolute; top: -80px; right: -80px;
+  width: 200px; height: 200px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,182,193,0.50), transparent 70%);
+  pointer-events: none;
+  animation: glowPulse 4s ease-in-out infinite;
+  z-index: 0;
+}
+
+@keyframes shimmer {
+  0%  { left: -100%; opacity: 0; }
+  10% { opacity: 1; }
+  60% { left: 150%; opacity: 0; }
+  100%{ left: 150%; opacity: 0; }
+}
+@keyframes glowPulse {
+  0%,100% { transform: scale(1);    opacity: 0.7; }
+  50%      { transform: scale(1.15); opacity: 1; }
+}
+
+/* 5. Typography */
+h1 {
+  font-size: 2.1rem; font-weight: 700;
+  text-align: center; margin-bottom: 0.35rem;
+  letter-spacing: 0.4px; line-height: 1.2;
+  background: linear-gradient(90deg, var(--pink-500), var(--lav-500), var(--pink-400), var(--lav-400), var(--pink-500));
+  background-size: 300% auto;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: textShimmer 6s linear infinite;
+}
+@keyframes textShimmer {
+  from { background-position: 0% center; }
+  to   { background-position: 300% center; }
+}
+
+h1 + p, .subtitle {
+  text-align: center; font-size: 0.85rem;
+  color: var(--text-mid); margin-bottom: 2rem;
+  font-weight: 500; letter-spacing: 0.2px;
+}
+h2 { font-size: 1.25rem; font-weight: 700; color: var(--text-dark); margin-bottom: 0.8rem; }
+h3 { font-size: 1rem; font-weight: 600; color: var(--text-mid); margin-bottom: 0.5rem; }
+p  { line-height: 1.7; font-size: 0.92rem; color: var(--text-mid); }
+a  { color: var(--pink-500); text-decoration: none; font-weight: 600; transition: color var(--tf) ease; }
+a:hover { color: var(--pink-600); }
+small, .text-sm { font-size: 0.76rem; color: var(--text-light); }
+::selection { background: rgba(255,117,140,0.22); color: var(--pink-600); }
+
+/* 6. Inputs */
+.input-wrapper { position: relative; margin-bottom: 1.2rem; }
+.input-wrapper label {
+  display: block; font-size: 0.72rem; font-weight: 700;
+  color: var(--text-mid); letter-spacing: 0.9px;
+  text-transform: uppercase; margin-bottom: 6px;
+  transition: color var(--tf) ease;
+}
+.input-wrapper:focus-within label { color: var(--pink-500); }
+
+input[type="text"], input[type="email"], input[type="password"],
+input[type="number"], input[type="search"], input[type="date"],
+select, textarea {
+  width: 100%; padding: 0.85rem 1.2rem;
+  background: rgba(255,255,255,0.48);
+  border: 1.5px solid rgba(255,182,193,0.45);
+  border-radius: var(--r-sm);
+  font-size: 0.94rem; font-family: 'Quicksand', sans-serif;
+  font-weight: 500; color: var(--text-dark); outline: none;
+  transition: background var(--tf) ease, border-color var(--tf) ease,
+              box-shadow var(--tf) ease, transform var(--tf) var(--spring);
+  -webkit-appearance: none;
+}
+input::placeholder, textarea::placeholder { color: var(--text-ghost); font-weight: 400; }
+input:hover:not(:focus), select:hover:not(:focus) {
+  background: rgba(255,255,255,0.64);
+  border-color: rgba(255,117,140,0.40);
+}
+input:focus, select:focus, textarea:focus {
+  background: rgba(255,255,255,0.88);
+  border-color: var(--pink-400);
+  box-shadow: 0 0 0 4px rgba(255,117,140,0.12), 0 4px 16px rgba(255,117,140,0.10);
+  transform: translateY(-1px);
+}
+.input-wrapper.error input, .input-wrapper.error select {
+  border-color: #f06292; background: rgba(255,235,238,0.6);
+}
+.error-msg { font-size: 0.73rem; color: #c62828; margin-top: 5px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+.input-wrapper.success input { border-color: #a5d6a7; }
+.field-hint { font-size: 0.72rem; color: var(--text-light); margin-top: 5px; padding-left: 2px; }
+textarea { resize: vertical; min-height: 90px; line-height: 1.65; }
+select option { background: #fff; color: var(--text-dark); }
+
+/* 7. Buttons */
+button, .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 0.88rem 1.5rem;
+  background: linear-gradient(135deg, var(--pink-400) 0%, var(--pink-500) 50%, var(--rose-400) 100%);
+  background-size: 200% 200%;
+  color: #fff; border: none; border-radius: var(--r-sm);
+  font-size: 0.98rem; font-weight: 700; font-family: 'Quicksand', sans-serif;
+  cursor: pointer; letter-spacing: 0.3px;
+  position: relative; overflow: hidden;
+  box-shadow: var(--shadow-btn);
+  transition: transform var(--tf) var(--spring), box-shadow var(--tf) ease,
+              background-position var(--ts) ease;
+  -webkit-tap-highlight-color: transparent; text-decoration: none;
+}
+button:hover, .btn:hover {
+  background-position: 100% 100%;
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: var(--shadow-btn-h);
+}
+button:active, .btn:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 3px 12px rgba(255,77,109,0.28);
+  transition-duration: var(--tf);
+}
+
+/* Ripple wave (needs JS snippet from setup comment above) */
+.ripple-wave {
+  position: absolute; border-radius: 50%;
+  background: rgba(255,255,255,0.30);
+  transform: scale(0);
+  animation: rippleAnim 0.6s var(--eout) forwards;
+  pointer-events: none;
+}
+@keyframes rippleAnim { to { transform: scale(2.5); opacity: 0; } }
+
+.btn-ghost {
+  background: transparent; background-size: 200% 200%;
+  color: var(--pink-500); border: 1.5px solid rgba(255,117,140,0.45);
+  box-shadow: none; font-weight: 600;
+}
+.btn-ghost:hover {
+  background: rgba(255,117,140,0.07);
+  border-color: var(--pink-500);
+  box-shadow: 0 4px 18px rgba(255,117,140,0.15);
+  transform: translateY(-2px) scale(1.01);
+}
+.btn-lav {
+  background: linear-gradient(135deg, var(--lav-300), var(--lav-500));
+  background-size: 200% 200%;
+  box-shadow: 0 6px 22px rgba(157,78,221,0.30);
+}
+.btn-lav:hover { box-shadow: 0 12px 36px rgba(157,78,221,0.40); }
+.btn-sm { width: auto; padding: 0.5rem 1.1rem; font-size: 0.82rem; border-radius: 50px; }
+
+button.loading, .btn.loading { pointer-events: none; opacity: 0.72; }
+button.loading::after, .btn.loading::after {
+  content: ''; width: 15px; height: 15px;
+  border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff;
+  border-radius: 50%; animation: spin 0.65s linear infinite; margin-left: 8px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 8. Cards */
+.card {
+  background: rgba(255,255,255,0.38);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,200,210,0.50);
+  border-radius: var(--r); padding: 1.5rem;
+  transition: transform var(--tm) var(--spring), box-shadow var(--tm) ease, border-color var(--tm) ease;
+}
+.card:hover {
+  transform: translateY(-5px) scale(1.01);
+  box-shadow: 0 16px 48px rgba(200,60,100,0.16);
+  border-color: rgba(255,150,180,0.65);
+}
+
+/* Result card with animated gradient border */
+.result-card {
+  background: linear-gradient(145deg, rgba(255,228,236,0.70), rgba(240,224,255,0.60));
+  border: 1.5px solid rgba(255,150,180,0.35);
+  border-radius: var(--r); padding: 1.8rem; text-align: center;
+  position: relative; overflow: hidden;
+  animation: popIn var(--ts) var(--spring);
+  box-shadow: 0 8px 36px rgba(200,60,100,0.14);
+}
+.result-card::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(135deg, var(--pink-200), var(--lav-300), var(--rose-200), var(--lav-300), var(--pink-200));
+  background-size: 300% 300%;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out; mask-composite: exclude;
+  animation: borderShift 4s linear infinite; pointer-events: none;
+}
+@keyframes borderShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.82) translateY(18px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* 9. Badges */
+.badge {
+  display: inline-block; padding: 4px 13px; border-radius: 50px;
+  font-size: 0.70rem; font-weight: 700; letter-spacing: 0.6px;
+  text-transform: uppercase;
+  transition: transform var(--tf) var(--spring);
+}
+.badge:hover { transform: scale(1.06); }
+.badge-pink { background: var(--pink-100); color: var(--pink-600); }
+.badge-lav  { background: var(--lav-100);  color: var(--lav-500); }
+.badge-rose { background: var(--rose-100); color: var(--rose-400); }
+.badge-soft { background: rgba(255,255,255,0.55); color: var(--text-mid); border: 1px solid rgba(255,150,180,0.35); }
+.badge-pulse {
+  background: var(--pink-400); color: #fff;
+  animation: badgePulse 2s ease-in-out infinite;
+}
+@keyframes badgePulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(255,117,140,0.45); }
+  50%      { box-shadow: 0 0 0 6px rgba(255,117,140,0); }
+}
+
+/* 10. Alerts */
+.alert {
+  padding: 0.85rem 1.1rem; border-radius: var(--r-sm);
+  font-size: 0.87rem; font-weight: 600; margin-bottom: 1rem;
+  border-left: 3px solid; display: flex; align-items: center; gap: 9px;
+  animation: slideDown 0.3s var(--eout);
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.alert-success { background: rgba(200,230,201,0.45); border-color: #81c784; color: #2e7d32; }
+.alert-error   { background: rgba(255,205,210,0.45); border-color: #f06292; color: #c62828; }
+.alert-info    { background: rgba(225,190,231,0.45); border-color: var(--lav-400); color: var(--lav-500); }
+
+/* 11. Divider */
+.divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 1.4rem 0; color: var(--text-light);
+  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.5px;
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,117,140,0.35), transparent);
+}
+
+/* 12. Floating heart micro-decoration (no extra HTML)
+   Add class .heart-decor to any element */
+.heart-decor { position: relative; }
+.heart-decor::before {
+  content: '♡'; position: absolute;
+  top: -18px; right: 8px; font-size: 13px;
+  color: var(--pink-300); opacity: 0;
+  animation: heartRise 3s ease-in-out infinite;
+}
+.heart-decor::after {
+  content: '♡'; position: absolute;
+  top: -10px; right: 28px; font-size: 9px;
+  color: var(--lav-400); opacity: 0;
+  animation: heartRise 3s ease-in-out 1.5s infinite;
+}
+@keyframes heartRise {
+  0%   { opacity: 0; transform: translateY(0) scale(0.6); }
+  30%  { opacity: 0.7; }
+  100% { opacity: 0; transform: translateY(-28px) scale(1); }
+}
+
+/* 13. Page-enter animation — add .page-enter to your main wrapper */
+.page-enter { animation: pageEnter 0.7s var(--spring) both; }
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(28px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+/* 14. CSS-only twinkling stars
+   Add <div class="stars-bg"></div> anywhere in <body> */
+.stars-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.stars-bg::before, .stars-bg::after {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle 1.5px at  8% 12%, rgba(255,255,255,0.9), transparent),
+    radial-gradient(circle 1px   at 22%  8%, rgba(255,220,230,0.8), transparent),
+    radial-gradient(circle 1.5px at 45% 20%, rgba(255,255,255,0.85),transparent),
+    radial-gradient(circle 1px   at 70% 15%, rgba(230,210,255,0.8), transparent),
+    radial-gradient(circle 2px   at 88%  5%, rgba(255,255,255,0.9), transparent),
+    radial-gradient(circle 1px   at 15% 45%, rgba(255,200,210,0.7), transparent),
+    radial-gradient(circle 1.5px at 60% 50%, rgba(255,255,255,0.8), transparent),
+    radial-gradient(circle 1px   at 92% 40%, rgba(220,200,255,0.7), transparent),
+    radial-gradient(circle 1px   at 33% 78%, rgba(255,255,255,0.75),transparent),
+    radial-gradient(circle 2px   at 75% 82%, rgba(255,200,220,0.8), transparent),
+    radial-gradient(circle 1px   at 50% 90%, rgba(230,210,255,0.7), transparent),
+    radial-gradient(circle 1.5px at 10% 92%, rgba(255,255,255,0.85),transparent);
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+.stars-bg::after {
+  background-image:
+    radial-gradient(circle 1px   at 30%  3%, rgba(255,255,255,0.8), transparent),
+    radial-gradient(circle 1.5px at 55% 10%, rgba(255,220,230,0.9), transparent),
+    radial-gradient(circle 1px   at 80% 30%, rgba(255,255,255,0.75),transparent),
+    radial-gradient(circle 2px   at  5% 60%, rgba(230,200,255,0.8), transparent),
+    radial-gradient(circle 1px   at 40% 65%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(circle 1.5px at 95% 70%, rgba(255,200,215,0.85),transparent),
+    radial-gradient(circle 1px   at 18% 98%, rgba(255,255,255,0.8), transparent);
+  animation: twinkle 4s ease-in-out 2s infinite alternate;
+}
+@keyframes twinkle {
+  from { opacity: 0.4; }
+  to   { opacity: 1.0; }
+}
+
+/* 15. Utilities */
+.text-center { text-align: center; }
+.text-pink   { color: var(--pink-500); }
+.text-lav    { color: var(--lav-500); }
+.text-muted  { color: var(--text-mid); }
+.spacer-xs   { margin-bottom: 0.5rem; }
+.spacer-sm   { margin-bottom: 0.9rem; }
+.spacer      { margin-bottom: 1.5rem; }
+.spacer-lg   { margin-bottom: 2.5rem; }
+.row         { display: flex; gap: 12px; }
+.col         { flex: 1; }
+.fade-in     { animation: fadeIn 0.5s var(--eout) both; }
+.fade-in-up  { animation: pageEnter 0.5s var(--spring) both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* 16. Scrollbar */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--pink-300), var(--lav-400));
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--pink-500); }
+
+/* 17. Responsive */
+@media (max-width: 480px) {
+  .glass-container { padding: 2rem 1.5rem; border-radius: var(--r-lg); margin: 14px; max-width: 100%; }
+  h1 { font-size: 1.7rem; }
+  button, .btn { padding: 0.82rem 1.2rem; font-size: 0.93rem; }
+  .row { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

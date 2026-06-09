@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UsApart — Our Sanctuary</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── Dashboard-only layout (uses style.css vars) ── */
+
+    body {
+      align-items: flex-start; /* override style.css center for full dashboard */
+      padding: 0;
+    }
+
+    .app {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+      width: 100%; max-width: 1140px;
+      margin: 0 auto;
+      padding: 24px 20px;
+      gap: 18px;
+    }
+
+    /* ── Header ── */
+    .dash-header {
+      grid-column: 1 / -1;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 24px;
+    }
+    .header-brand h1 {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2rem; font-weight: 700; margin-bottom: 0;
+      /* reuse style.css textShimmer gradient */
+      background: linear-gradient(90deg, var(--pink-500), var(--lav-500), var(--pink-400), var(--lav-400), var(--pink-500));
+      background-size: 300% auto;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: textShimmer 6s linear infinite;
+    }
+    .header-brand p {
+      font-size: 0.75rem; color: var(--text-light); margin-top: 2px; letter-spacing: 0.04em;
+    }
+    .header-streak {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(255,255,255,0.42);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--r-sm); padding: 10px 18px;
+      backdrop-filter: blur(12px);
+    }
+    .streak-num {
+      font-size: 1.6rem; font-weight: 700;
+      color: var(--pink-500); line-height: 1;
+    }
+    .streak-label { font-size: 0.68rem; color: var(--text-light); }
+
+    /* ── Sidebar ── */
+    .sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+    .dash-card {
+      background: var(--glass);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--r);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+    .card-label {
+      font-size: 0.63rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--text-light);
+      margin-bottom: 14px;
+    }
+
+    /* Partners */
+    .partners { display: flex; flex-direction: column; gap: 12px; }
+    .partner  { display: flex; align-items: center; gap: 12px; }
+    .partner-avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; font-weight: 700; flex-shrink: 0;
+      border: 2px solid var(--glass-border);
+      font-family: 'Quicksand', sans-serif;
+    }
+    .partner-avatar.p1 { background: linear-gradient(135deg, var(--pink-100), var(--rose-200)); color: var(--pink-600); }
+    .partner-avatar.p2 { background: linear-gradient(135deg, var(--lav-100), var(--lav-300)); color: var(--lav-500); }
+    .partner-info strong { display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-dark); }
+    .partner-info span   { font-size: 0.74rem; color: var(--text-light); }
+    .partner-divider     { text-align: center; color: var(--pink-400); font-size: 1rem; opacity: 0.6; }
+
+    /* Anniversary */
+    .anniv-display { text-align: center; padding: 4px 0; }
+    .anniv-days {
+      font-size: 2.8rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--pink-500), var(--lav-500));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; line-height: 1;
+    }
+    .anniv-sub  { font-size: 0.74rem; color: var(--text-light); margin-top: 4px; }
+    .anniv-date { font-size: 0.78rem; color: var(--text-light); margin-top: 8px; }
+
+    /* ── Distance & Time card ── */
+    .dist-display {
+      text-align: center; padding: 4px 0;
+    }
+    .dist-km {
+      font-size: 2.4rem; font-weight: 700; line-height: 1;
+      background: linear-gradient(135deg, var(--pink-500), var(--lav-500));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .dist-sub { font-size: 0.72rem; color: var(--text-light); margin-top: 4px; }
+    .dist-note { font-size: 0.68rem; color: var(--text-light); margin-top: 6px; opacity: 0.7; font-style: italic; }
+
+    .clocks {
+      display: flex; flex-direction: column; gap: 10px; margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,150,180,0.18);
+    }
+    .clock-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .clock-who {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
+    }
+    .clock-avatar {
+      width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 700; font-family: 'Quicksand', sans-serif;
+    }
+    .clock-avatar.p1 { background: linear-gradient(135deg, var(--pink-100), var(--rose-200)); color: var(--pink-600); }
+    .clock-avatar.p2 { background: linear-gradient(135deg, var(--lav-100), var(--lav-300)); color: var(--lav-500); }
+    .clock-name { font-size: 0.78rem; font-weight: 600; color: var(--text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .clock-city { font-size: 0.65rem; color: var(--text-light); }
+    .clock-time {
+      font-size: 1rem; font-weight: 700; color: var(--text-dark);
+      white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .clock-time .ampm { font-size: 0.65rem; font-weight: 600; color: var(--text-light); margin-left: 2px; }
+
+    .time-gap {
+      text-align: center; margin-top: 10px;
+      font-size: 0.72rem; color: var(--text-light);
+    }
+    .time-gap strong { color: var(--pink-500); font-weight: 700; }
+    .time-gap.same-time { color: #81c784; }
+    .time-gap.same-time strong { color: #388e3c; }
+
+    /* ── Main ── */
+    .main { display: flex; flex-direction: column; gap: 16px; }
+
+    /* Compose box */
+    .compose { display: flex; flex-direction: column; gap: 12px; }
+    .compose-label {
+      font-size: 0.88rem; font-weight: 600; color: var(--text-mid);
+      font-style: italic;
+    }
+    .compose textarea {
+      width: 100%; min-height: 100px;
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.1rem; color: var(--text-dark);
+      /* style.css handles focus, border, bg */
+    }
+    .compose-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .mood-picker { display: flex; gap: 4px; }
+    .mood-btn {
+      background: none; border: 1.5px solid transparent;
+      font-size: 1.25rem; cursor: pointer;
+      padding: 4px 6px; border-radius: var(--r-xs);
+      opacity: 0.45; transition: opacity var(--tf) ease, transform var(--tf) var(--spring), border-color var(--tf) ease;
+      width: auto; /* override style.css button width:100% */
+      box-shadow: none;
+    }
+    .mood-btn:hover { opacity: 0.85; transform: scale(1.2); box-shadow: none; }
+    .mood-btn.active {
+      opacity: 1; transform: scale(1.15);
+      border-color: rgba(255,117,140,0.4);
+      background: rgba(255,117,140,0.07);
+    }
+    .mood-btn:active { transform: scale(1); }
+    .send-btn { width: auto; padding: 0.6rem 1.4rem; font-size: 0.85rem; border-radius: var(--r-sm); }
+
+    /* Feed header card */
+    .feed-header-row {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .feed-header-row h2 {
+      font-size: 1rem; font-weight: 600; font-style: italic;
+      color: var(--text-mid); margin: 0;
+    }
+    .feed-count {
+      font-size: 0.7rem; color: var(--text-light);
+      background: var(--pink-100);
+      border-radius: 20px; padding: 3px 10px;
+      font-weight: 600;
+    }
+
+    /* Letter cards */
+    #feed { display: flex; flex-direction: column; gap: 14px; }
+    .letter-card {
+      background: var(--glass);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--r);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      animation: fadeSlideIn 0.35s var(--spring);
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .letter-meta {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+    }
+    .letter-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 700; flex-shrink: 0;
+      font-family: 'Quicksand', sans-serif;
+    }
+    .letter-avatar.p1 { background: linear-gradient(135deg, var(--pink-100), var(--rose-200)); color: var(--pink-600); }
+    .letter-avatar.p2 { background: linear-gradient(135deg, var(--lav-100), var(--lav-300)); color: var(--lav-500); }
+    .letter-name { font-size: 0.8rem; font-weight: 600; color: var(--text-dark); }
+    .letter-time { font-size: 0.68rem; color: var(--text-light); margin-left: auto; }
+    .letter-mood { font-size: 0.9rem; }
+    .letter-body {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.1rem; line-height: 1.65;
+      color: var(--text-dark);
+    }
+    .letter-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .react-btn {
+      background: none; border: 1px solid rgba(255,117,140,0.2);
+      border-radius: 20px; padding: 4px 12px;
+      font-size: 0.76rem; cursor: pointer; color: var(--text-mid);
+      transition: background var(--tf) ease, border-color var(--tf) ease;
+      display: flex; align-items: center; gap: 4px;
+      width: auto; box-shadow: none; font-family: 'Quicksand', sans-serif; font-weight: 600;
+    }
+    .react-btn:hover {
+      background: var(--pink-50);
+      border-color: var(--pink-400);
+      transform: none; box-shadow: none;
+    }
+    .react-btn:active { transform: scale(0.95); }
+
+    /* Empty state */
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
+    .empty-state .empty-icon { font-size: 2.2rem; margin-bottom: 10px; }
+    .empty-state p { font-style: italic; font-size: 0.92rem; color: var(--text-light); }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      .app { grid-template-columns: 1fr; }
+      .dash-header { flex-direction: column; gap: 12px; text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .letter-card { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Floating hearts canvas (from style.css setup) -->
+<canvas id="heartCanvas"></canvas>
+
+<div class="app">
+
+  <!-- Header -->
+  <header class="dash-header dash-card">
+    <div class="header-brand">
+      <h1>UsApart</h1>
+      <p>your shared space, no matter the distance ♡</p>
+    </div>
+    <div class="header-streak">
+      <span style="font-size:1.4rem;">🔥</span>
+      <div>
+        <div class="streak-num" id="streakDays">0</div>
+        <div class="streak-label">days together</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <div class="dash-card">
+      <div class="card-label">💑 your people</div>
+      <div class="partners">
+        <div class="partner">
+          <div class="partner-avatar p1" id="p1Avatar">?</div>
+          <div class="partner-info">
+            <strong id="p1Name">Partner 1</strong>
+            <span id="p1City">—</span>
+          </div>
+        </div>
+        <div class="partner-divider">♥</div>
+        <div class="partner">
+          <div class="partner-avatar p2" id="p2Avatar">?</div>
+          <div class="partner-info">
+            <strong id="p2Name">Partner 2</strong>
+            <span id="p2City">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <div class="card-label">🌍 distance &amp; time</div>
+
+      <div class="dist-display">
+        <div class="dist-km" id="distKm">—</div>
+        <div class="dist-sub">km apart (straight line)</div>
+        <div class="dist-note" id="distMiles"></div>
+      </div>
+
+      <div class="clocks">
+        <div class="clock-row">
+          <div class="clock-who">
+            <div class="clock-avatar p1" id="clockAvatar1">?</div>
+            <div>
+              <div class="clock-name" id="clockName1">Partner 1</div>
+              <div class="clock-city" id="clockCity1">—</div>
+            </div>
+          </div>
+          <div class="clock-time" id="clockTime1">—</div>
+        </div>
+        <div class="clock-row">
+          <div class="clock-who">
+            <div class="clock-avatar p2" id="clockAvatar2">?</div>
+            <div>
+              <div class="clock-name" id="clockName2">Partner 2</div>
+              <div class="clock-city" id="clockCity2">—</div>
+            </div>
+          </div>
+          <div class="clock-time" id="clockTime2">—</div>
+        </div>
+        <div class="time-gap" id="timeGap">loading times...</div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <div class="dash-card compose">
+      <div class="compose-label">✍️ write something sweet...</div>
+      <textarea id="letterInput" placeholder="dear you, i was just thinking..."></textarea>
+      <div class="compose-footer">
+        <div class="mood-picker">
+          <button class="mood-btn active" data-mood="💌">💌</button>
+          <button class="mood-btn" data-mood="😊">😊</button>
+          <button class="mood-btn" data-mood="🥺">🥺</button>
+          <button class="mood-btn" data-mood="✨">✨</button>
+          <button class="mood-btn" data-mood="😂">😂</button>
+        </div>
+        <button class="send-btn btn" onclick="postLetter()">Send Letter 💌</button>
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <div class="feed-header-row">
+        <h2>Recent Letters</h2>
+        <span class="feed-count" id="feedCount">0 letters</span>
+      </div>
+    </div>
+
+    <div id="feed">
+      <div class="letter-card empty-state">
+        <div class="empty-icon">💌</div>
+        <p>no letters yet... be the first to write something</p>
+      </div>
+    </div>
+
+  </main>
+
+</div>
+
+<!-- Heart canvas animation (from style.css setup comment) -->
+<script>
+  const canvas = document.getElementById('heartCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;';
+  function resize(){ canvas.width=innerWidth; canvas.height=innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  const hearts = Array.from({length:18}, () => ({
+    x: Math.random()*innerWidth, y: Math.random()*innerHeight + innerHeight,
+    size: Math.random()*14+7, speed: Math.random()*0.6+0.3,
+    sway: Math.random()*2-1, swaySpeed: Math.random()*0.02+0.008,
+    opacity: Math.random()*0.35+0.1, tick: Math.random()*100,
+    color: ['#ff758c','#ff9eb5','#ffb3c6','#e8a0bf','#ffccd5','#c77dff'][Math.floor(Math.random()*6)]
+  }));
+  function drawHeart(c,x,y,s,op,col){
+    c.save(); c.globalAlpha=op; c.fillStyle=col;
+    c.beginPath(); c.moveTo(x,y);
+    c.bezierCurveTo(x,y-s*.3,x-s*.5,y-s*.8,x-s*.5,y-s*.5);
+    c.bezierCurveTo(x-s*.5,y-s*1.1,x,y-s*1.1,x,y-s*.7);
+    c.bezierCurveTo(x,y-s*1.1,x+s*.5,y-s*1.1,x+s*.5,y-s*.5);
+    c.bezierCurveTo(x+s*.5,y-s*.8,x,y-s*.3,x,y);
+    c.fill(); c.restore();
+  }
+  function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    hearts.forEach(h=>{
+      h.tick+=h.swaySpeed; h.x+=Math.sin(h.tick)*h.sway; h.y-=h.speed;
+      if(h.y<-40){ h.y=canvas.height+40; h.x=Math.random()*canvas.width; }
+      drawHeart(ctx,h.x,h.y,h.size,h.opacity,h.color);
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+</script>
+
+<script src="dashboard.js"></script>
+</body>
+</html>

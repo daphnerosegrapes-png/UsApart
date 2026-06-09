@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="UsApart — your shared space, no matter the distance.">
+    <title>UsApart 💕</title>
+
+    <!-- Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* ── Page-specific styles (keep style.css clean) ── */
+
+        .brand-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.8rem;
+            margin-bottom: 0.2rem;
+            /* overrides the gradient shimmer for the brand name */
+            background: linear-gradient(135deg, #ff758c, #c77dff, #ff9eb5);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: textShimmer 5s linear infinite;
+        }
+
+        .brand-sub {
+            text-align: center;
+            font-size: 0.82rem;
+            color: var(--text-light);
+            margin-bottom: 1.8rem;
+            letter-spacing: 0.3px;
+        }
+
+        /* Tab switcher between Register / Login */
+        .auth-tabs {
+            display: flex;
+            background: rgba(255,255,255,0.25);
+            border-radius: 50px;
+            padding: 4px;
+            margin-bottom: 1.6rem;
+            border: 1px solid rgba(255,182,193,0.35);
+        }
+        .auth-tab {
+            flex: 1; padding: 8px; border: none;
+            background: transparent; cursor: pointer;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 0.82rem; font-weight: 700;
+            color: var(--text-light);
+            border-radius: 50px;
+            transition: all 0.25s ease;
+            width: auto; box-shadow: none;
+        }
+        .auth-tab:hover {
+            color: var(--text-mid);
+            transform: none;
+            box-shadow: none;
+            background: rgba(255,255,255,0.3);
+        }
+        .auth-tab.active {
+            background: white;
+            color: var(--pink-500);
+            box-shadow: 0 2px 10px rgba(255,117,140,0.20);
+            transform: none;
+        }
+
+        /* Form panels */
+        .form-panel { display: none; }
+        .form-panel.active { display: block; animation: fadeIn 0.3s ease; }
+
+        /* Two-column row for partner pairs */
+        .pair-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        /* Section label inside form */
+        .form-section-label {
+            font-size: 0.70rem;
+            font-weight: 700;
+            color: var(--text-light);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin: 0.8rem 0 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .form-section-label::after {
+            content: '';
+            flex: 1; height: 1px;
+            background: rgba(255,150,180,0.25);
+        }
+
+        /* Error message box */
+        #errMsg {
+            display: none;
+            font-size: 0.78rem;
+            color: #c62828;
+            background: rgba(255,205,210,0.45);
+            border: 1px solid #f06292;
+            border-radius: 10px;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            animation: slideDown 0.3s ease;
+        }
+
+        /* Footer note */
+        .auth-footer {
+            text-align: center;
+            font-size: 0.72rem;
+            color: var(--text-light);
+            margin-top: 1.2rem;
+        }
+        .auth-footer a {
+            color: var(--pink-400);
+            font-weight: 700;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CSS-only twinkling stars layer -->
+    <div class="stars-bg"></div>
+
+    <!-- Floating hearts canvas (JS at bottom) -->
+    <canvas id="heartCanvas"></canvas>
+
+    <!-- ── Main card ── -->
+    <div class="glass-container page-enter" id="auth">
+
+        <!-- Brand -->
+        <h1 class="brand-title">UsApart</h1>
+        <p class="brand-sub">your shared space, no matter the distance ♡</p>
+
+        <!-- Register / Login tabs -->
+        <div class="auth-tabs">
+            <button class="auth-tab active" id="tabReg" onclick="switchTab('reg')">Create Space</button>
+            <button class="auth-tab"        id="tabLog" onclick="switchTab('log')">Enter Space</button>
+        </div>
+
+        <!-- Error message (shared) -->
+        <div id="errMsg"></div>
+
+        <!-- ══ REGISTER PANEL ══ -->
+        <div class="form-panel active" id="panelReg">
+            <form id="regForm" novalidate>
+
+                <span class="form-section-label">💕 Partner 1</span>
+                <div class="pair-row">
+                    <div class="input-wrapper">
+                        <label for="p1">Name</label>
+                        <input type="text" id="p1" placeholder="e.g. Brie" required>
+                    </div>
+                    <div class="input-wrapper">
+                        <label for="c1">City</label>
+                        <input type="text" id="c1" placeholder="e.g. Manila" required>
+                    </div>
+                </div>
+
+                <span class="form-section-label">💙 Partner 2</span>
+                <div class="pair-row">
+                    <div class="input-wrapper">
+                        <label for="p2">Name</label>
+                        <input type="text" id="p2" placeholder="e.g. Sayuri" required>
+                    </div>
+                    <div class="input-wrapper">
+                        <label for="c2">City</label>
+                        <input type="text" id="c2" placeholder="e.g. Tokyo" required>
+                    </div>
+                </div>
+
+                <span class="form-section-label">🗓️ Anniversary</span>
+                <div class="input-wrapper">
+                    <label for="ann">Your anniversary date</label>
+                    <input type="date" id="ann" required>
+                </div>
+
+                <span class="form-section-label">🔒 Security</span>
+                <div class="input-wrapper">
+                    <label for="pass">Shared Password</label>
+                    <input type="password" id="pass" placeholder="Only you two will know this" required>
+                </div>
+
+                <button type="submit" class="heart-decor" id="regBtn" data-ripple="true">
+                    Create Our Space ✨
+                </button>
+            </form>
+        </div>
+
+        <!-- ══ LOGIN PANEL ══ -->
+        <div class="form-panel" id="panelLog">
+            <form id="logForm" novalidate>
+
+                <div class="input-wrapper spacer-xs">
+                    <label for="lp1">Your Name (Partner 1)</label>
+                    <input type="text" id="lp1" placeholder="e.g. Brie" required>
+                </div>
+
+                <div class="input-wrapper">
+                    <label for="lp2">Their Name (Partner 2)</label>
+                    <input type="text" id="lp2" placeholder="e.g. Kenshin" required>
+                </div>
+
+                <div class="input-wrapper">
+                    <label for="lpass">Shared Password</label>
+                    <input type="password" id="lpass" placeholder="Your shared password" required>
+                </div>
+
+                <button type="submit" id="logBtn" data-ripple="true">
+                    Enter Our Space 💌
+                </button>
+            </form>
+        </div>
+
+        <p class="auth-footer">
+            Made with ♡ for couples who choose the distance.
+        </p>
+    </div>
+
+    <script src="app.js"></script>
+
+    <script>
+        /* ── Tab switcher ── */
+        function switchTab(tab) {
+            document.getElementById('panelReg').classList.toggle('active', tab === 'reg');
+            document.getElementById('panelLog').classList.toggle('active', tab === 'log');
+            document.getElementById('tabReg').classList.toggle('active', tab === 'reg');
+            document.getElementById('tabLog').classList.toggle('active', tab === 'log');
+            hideErr();
+        }
+
+        /* ── Error helper ── */
+        function showErr(msg) {
+            const el = document.getElementById('errMsg');
+            el.textContent = '⚠ ' + msg;
+            el.style.display = 'block';
+        }
+        function hideErr() {
+            document.getElementById('errMsg').style.display = 'none';
+        }
+
+        /* ── Button loading state ── */
+        function setLoading(btn, loading) {
+            btn.classList.toggle('loading', loading);
+            btn.disabled = loading;
+        }
+
+        /* ── Register ── */
+        document.getElementById('regForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideErr();
+            const btn = document.getElementById('regBtn');
+            const data = {
+                p1:  document.getElementById('p1').value.trim(),
+                c1:  document.getElementById('c1').value.trim(),
+                p2:  document.getElementById('p2').value.trim(),
+                c2:  document.getElementById('c2').value.trim(),
+                ann: document.getElementById('ann').value,
+                pass:document.getElementById('pass').value,
+            };
+            if (!data.p1 || !data.p2 || !data.c1 || !data.c2 || !data.ann || !data.pass) {
+                return showErr('Please fill in all fields ♡');
+            }
+            if (data.pass.length < 4) {
+                return showErr('Password must be at least 4 characters');
+            }
+            setLoading(btn, true);
+            try {
+                const res  = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+                const json = await res.json();
+                if (json.success) {
+                    window.location.href = '/dashboard';
+                } else {
+                    showErr(json.error || 'Something went wrong. Try again ♡');
+                }
+            } catch {
+                showErr('Cannot connect to server. Is it running?');
+            } finally {
+                setLoading(btn, false);
+            }
+        });
+
+        /* ── Login ── */
+        document.getElementById('logForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideErr();
+            const btn  = document.getElementById('logBtn');
+            const data = {
+                p1:   document.getElementById('lp1').value.trim(),
+                p2:   document.getElementById('lp2').value.trim(),
+                pass: document.getElementById('lpass').value,
+            };
+            if (!data.p1 || !data.p2 || !data.pass) {
+                return showErr('Please fill in all fields ♡');
+            }
+            setLoading(btn, true);
+            try {
+                const res  = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+                const json = await res.json();
+                if (json.success) {
+                    window.location.href = '/dashboard';
+                } else {
+                    showErr(json.error || 'Wrong names or password ♡');
+                }
+            } catch {
+                showErr('Cannot connect to server. Is it running?');
+            } finally {
+                setLoading(btn, false);
+            }
+        });
+
+        /* ── Button ripple ── */
+        function ripple(e) {
+            const btn = e.currentTarget, r = document.createElement('span');
+            r.className = 'ripple-wave';
+            const rect = btn.getBoundingClientRect(), size = Math.max(rect.width, rect.height);
+            r.style.cssText = 'width:'+size+'px;height:'+size+'px;top:'+(e.clientY-rect.top-size/2)+'px;left:'+(e.clientX-rect.left-size/2)+'px';
+            btn.appendChild(r);
+            setTimeout(() => r.remove(), 600);
+        }
+        document.querySelectorAll('[data-ripple]').forEach(b => b.addEventListener('click', ripple));
+
+        /* ── Floating hearts canvas ── */
+        const canvas = document.getElementById('heartCanvas');
+        const ctx    = canvas.getContext('2d');
+        canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;';
+        function resizeCanvas() { canvas.width = innerWidth; canvas.height = innerHeight; }
+        resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+        const hearts = Array.from({ length: 20 }, () => ({
+            x: Math.random() * innerWidth,
+            y: Math.random() * innerHeight + innerHeight,
+            size:      Math.random() * 13 + 6,
+            speed:     Math.random() * 0.55 + 0.25,
+            sway:      Math.random() * 2 - 1,
+            swaySpeed: Math.random() * 0.018 + 0.007,
+            opacity:   Math.random() * 0.32 + 0.08,
+            tick:      Math.random() * 100,
+            color: ['#ff758c','#ff9eb5','#ffb3c6','#e8a0bf','#ffccd5','#c77dff'][Math.floor(Math.random() * 6)]
+        }));
+        function drawHeart(cx, x, y, s, op, col) {
+            cx.save(); cx.globalAlpha = op; cx.fillStyle = col;
+            cx.beginPath(); cx.moveTo(x, y);
+            cx.bezierCurveTo(x, y-s*.3, x-s*.5, y-s*.8, x-s*.5, y-s*.5);
+            cx.bezierCurveTo(x-s*.5, y-s*1.1, x, y-s*1.1, x, y-s*.7);
+            cx.bezierCurveTo(x, y-s*1.1, x+s*.5, y-s*1.1, x+s*.5, y-s*.5);
+            cx.bezierCurveTo(x+s*.5, y-s*.8, x, y-s*.3, x, y);
+            cx.fill(); cx.restore();
+        }
+        function animateHearts() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hearts.forEach(h => {
+                h.tick += h.swaySpeed;
+                h.x    += Math.sin(h.tick) * h.sway;
+                h.y    -= h.speed;
+                if (h.y < -40) { h.y = canvas.height + 40; h.x = Math.random() * canvas.width; }
+                drawHeart(ctx, h.x, h.y, h.size, h.opacity, h.color);
+            });
+            requestAnimationFrame(animateHearts);
+        }
+        animateHearts();
+    </script>
+</body>
+</html>
